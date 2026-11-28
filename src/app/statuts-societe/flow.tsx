@@ -5,7 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Download, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmailCopy } from "@/components/documents/EmailCopy";
-import { Row, ProgressBar, RequisHint, FIELD } from "@/components/flow/Steps";
+import { Row, ProgressBar, RequisHint, FIELD, MentionCgv } from "@/components/flow/Steps";
+import { savePending } from "@/lib/local/pending";
 import { localStore } from "@/lib/local/store";
 import { savePdf } from "@/lib/local/pdfs";
 import { prixDoc } from "@/lib/documents";
@@ -170,6 +171,7 @@ export default function StatutsSocieteFlow() {
     if (busy) return;
     setBusy(true);
     setErr("");
+    let versStripe = false;
     const donnees = {
       forme,
       denomination,
@@ -203,11 +205,12 @@ export default function StatutsSocieteFlow() {
       const co = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "statuts-societe", slug: "statuts-societe" }),
+        body: JSON.stringify({ type: "statuts-societe", slug: "statuts-societe", s: new URLSearchParams(window.location.search).get("s") ?? undefined }),
       });
       const cod = (await co.json().catch(() => ({}))) as { url?: string; paymentDisabled?: boolean; error?: string };
       if (cod?.url) {
-        sessionStorage.setItem("shiftoffice:pending:statuts-societe", JSON.stringify({ type: "statuts-societe", donnees, filename, docMeta }));
+        savePending("statuts-societe", { type: "statuts-societe", donnees, filename, docMeta, ctx: new URLSearchParams(window.location.search).get("s") ?? "" });
+        versStripe = true;
         window.location.assign(cod.url);
         return;
       }
@@ -239,7 +242,8 @@ export default function StatutsSocieteFlow() {
     } catch {
       setErr("La génération a échoué. Réessayez.");
     } finally {
-      setBusy(false);
+      // Pendant la redirection vers Stripe, le bouton reste désactivé.
+      if (!versStripe) setBusy(false);
     }
   }
 
@@ -476,6 +480,7 @@ export default function StatutsSocieteFlow() {
                   {busy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                   Générer les statuts — {prixDoc("statuts-societe")}&nbsp;€
                 </button>
+                <MentionCgv />
               </div>
             )
           )}

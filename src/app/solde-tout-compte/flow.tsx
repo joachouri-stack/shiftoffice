@@ -12,7 +12,9 @@ import {
   ProgressBar,
   RequisHint,
   FIELD,
+  MentionCgv,
 } from "@/components/flow/Steps";
+import { savePending } from "@/lib/local/pending";
 import {
   localStore,
   type LocalEntreprise,
@@ -129,6 +131,7 @@ export default function SoldeToutCompteFlow() {
     if (busy) return;
     setBusy(true);
     setErr("");
+    let versStripe = false;
     const donnees = {
       entrepriseNom: ent?.nom ?? "",
       entrepriseAdresse: adresseComplete(ent?.adresse, ent?.codePostal, ent?.ville),
@@ -163,14 +166,12 @@ export default function SoldeToutCompteFlow() {
       const co = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "solde-tout-compte", slug: "solde-tout-compte" }),
+        body: JSON.stringify({ type: "solde-tout-compte", slug: "solde-tout-compte", s: new URLSearchParams(window.location.search).get("s") ?? undefined }),
       });
       const cod = (await co.json().catch(() => ({}))) as { url?: string; paymentDisabled?: boolean; error?: string };
       if (cod?.url) {
-        sessionStorage.setItem(
-          "shiftoffice:pending:solde-tout-compte",
-          JSON.stringify({ type: "solde-tout-compte", donnees, filename, docMeta })
-        );
+        savePending("solde-tout-compte", { type: "solde-tout-compte", donnees, filename, docMeta, ctx: new URLSearchParams(window.location.search).get("s") ?? "" });
+        versStripe = true;
         window.location.assign(cod.url);
         return;
       }
@@ -201,7 +202,8 @@ export default function SoldeToutCompteFlow() {
     } catch {
       setErr("La génération a échoué. Réessayez.");
     } finally {
-      setBusy(false);
+      // Pendant la redirection vers Stripe, le bouton reste désactivé.
+      if (!versStripe) setBusy(false);
     }
   }
 
@@ -296,6 +298,7 @@ export default function SoldeToutCompteFlow() {
                   {busy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                   Générer le solde de tout compte — {prixDoc("solde-tout-compte")}&nbsp;€
                 </button>
+                <MentionCgv />
               </div>
             )
           )}

@@ -48,6 +48,10 @@
   [contenteditable="true"] {
     caret-color: var(--color-orange);
   }
+  /* Placeholders trop longs : coupés avec « … » plutôt qu'en plein mot */
+  input::placeholder {
+    text-overflow: ellipsis;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

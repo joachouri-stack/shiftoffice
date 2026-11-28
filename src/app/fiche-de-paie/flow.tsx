@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmailCopy } from "@/components/documents/EmailCopy";
-import { EntrepriseStep, SalarieStep, Chips, Row, ProgressBar, RequisHint, FIELD } from "@/components/flow/Steps";
+import { EntrepriseStep, SalarieStep, Chips, Row, ProgressBar, RequisHint, FIELD, MentionCgv } from "@/components/flow/Steps";
+import { savePending } from "@/lib/local/pending";
+import { useDraft, useDraftCtx } from "@/lib/local/draft";
 import {
   calculerFichePaie,
   brutPourNetAvantImpot,
@@ -123,6 +125,30 @@ export default function FicheDePaieFlow() {
   }, []);
 
   const n = (v: string) => parseFloat(v.replace(",", ".")) || 0;
+
+  // Brouillon automatique : la saisie survit à un rechargement ou à un
+  // retour depuis Stripe (cloisonné par salarié via ?s=). Le brouillon est
+  // restauré APRÈS la reprise automatique : la saisie en cours gagne.
+  const draftCtx = useDraftCtx();
+  useDraft(
+    "fiche-paie",
+    ready,
+    done,
+    {
+      mode: [mode, setMode],
+      brut: [brut, setBrut],
+      net: [net, setNet],
+      heures: [heures, setHeures],
+      heuresSup: [heuresSup, setHeuresSup],
+      primes: [primes, setPrimes],
+      tauxPAS: [tauxPAS, setTauxPAS],
+      mois: [mois, setMois],
+      annee: [annee, setAnnee],
+      conges: [conges, setConges],
+    },
+    draftCtx
+  );
+
   const enNet = mode === "net";
   const brutEff = useMemo(
     () => (enNet ? brutPourNetAvantImpot(n(net)) : n(brut)),
@@ -153,6 +179,7 @@ export default function FicheDePaieFlow() {
     if (!res || busy) return;
     setBusy(true);
     setErr("");
+    let versStripe = false;
     const donnees = {
       entrepriseNom: ent?.nom ?? "",
       entrepriseAdresse: adresseComplete(ent?.adresse, ent?.codePostal, ent?.ville),
@@ -205,7 +232,7 @@ export default function FicheDePaieFlow() {
       const co = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "fiche-paie", slug: "fiche-paie" }),
+        body: JSON.stringify({ type: "fiche-paie", slug: "fiche-paie", s: new URLSearchParams(window.location.search).get("s") ?? undefined }),
       });
       const cod = (await co.json().catch(() => ({}))) as {
         url?: string;
@@ -213,10 +240,8 @@ export default function FicheDePaieFlow() {
         error?: string;
       };
       if (cod?.url) {
-        sessionStorage.setItem(
-          "shiftoffice:pending:fiche-paie",
-          JSON.stringify({ type: "fiche-paie", donnees, filename, ficheMeta, docMeta })
-        );
+        savePending("fiche-paie", { type: "fiche-paie", donnees, filename, ficheMeta, docMeta, ctx: new URLSearchParams(window.location.search).get("s") ?? "" });
+        versStripe = true;
         window.location.assign(cod.url);
         return;
       }
@@ -226,7 +251,7 @@ export default function FicheDePaieFlow() {
       if (!cod?.paymentDisabled) {
         setErr(
           cod?.error ??
-            "Le paiement n'a pas pu démarrer. Vérifiez votre configuration Stripe, ou réessayez dans un instant."
+            "Le paiement n'a pas pu démarrer. Réessayez dans un instant."
         );
         setBusy(false);
         return;
@@ -256,7 +281,8 @@ export default function FicheDePaieFlow() {
     } catch {
       setErr("La génération a échoué. Réessayez.");
     } finally {
-      setBusy(false);
+      // Pendant la redirection vers Stripe, le bouton reste désactivé.
+      if (!versStripe) setBusy(false);
     }
   }
 
@@ -343,7 +369,7 @@ export default function FicheDePaieFlow() {
                 <input
                   className={FIELD}
                   inputMode="decimal"
-                  placeholder="Laissez vide : barème légal automatique"
+                  placeholder="Laissez vide : barème automatique"
                   value={tauxPAS}
                   onChange={(e) => setTauxPAS(e.target.value)}
                 />
@@ -373,7 +399,7 @@ export default function FicheDePaieFlow() {
               {res && res.brut > 0 && res.brut < SMIC_MENSUEL && (
                 <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
                   <TriangleAlert size={14} className="mt-0.5 shrink-0" />
-                  Ce brut ({eur(res.brut)}) est sous le SMIC 2026 ({eur(SMIC_MENSUEL)}). Normal seulement pour un temps partiel ou un apprenti.
+                  Ce brut ({eur(res.brut)}) est sous le SMIC en vigueur ({eur(SMIC_MENSUEL)}). Normal seulement pour un temps partiel ou un apprenti.
                 </p>
               )}
             </div>
@@ -381,6 +407,9 @@ export default function FicheDePaieFlow() {
 
           {key === "periode" && (
             <div className="space-y-5">
+              <h3 className="text-noir font-display flex items-center gap-2 text-lg font-bold">
+                📅 La période
+              </h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="text-noir mb-1.5 block text-sm font-semibold">Mois</label>
@@ -411,7 +440,7 @@ export default function FicheDePaieFlow() {
                   </div>
                 )}
                 <Link href="/espace" className="bg-noir mt-5 inline-flex items-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-bold text-white">
-                  Voir mon espace
+                  Mon espace
                 </Link>
               </div>
             ) : (
@@ -439,6 +468,7 @@ export default function FicheDePaieFlow() {
                   {busy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                   Générer la fiche de paie — {prixDoc("fiche-paie")}&nbsp;€
                 </button>
+                <MentionCgv />
               </div>
             )
           )}

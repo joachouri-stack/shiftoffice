@@ -5,7 +5,8 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Download, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmailCopy } from "@/components/documents/EmailCopy";
-import { EntrepriseStep, SalarieStep, Row, ProgressBar, RequisHint, FIELD } from "@/components/flow/Steps";
+import { EntrepriseStep, SalarieStep, Row, ProgressBar, RequisHint, FIELD, MentionCgv } from "@/components/flow/Steps";
+import { savePending } from "@/lib/local/pending";
 import { localStore, type LocalEntreprise, type LocalSalarie } from "@/lib/local/store";
 import { savePdf } from "@/lib/local/pdfs";
 import { useDraft, useDraftCtx } from "@/lib/local/draft";
@@ -181,6 +182,7 @@ export default function LicenciementFlow() {
     if (busy || !delais.ok) return;
     setBusy(true);
     setErr("");
+    let versStripe = false;
     // Mémorise les infos factuelles saisies sur la fiche du salarié
     // (évite de les retaper au prochain document).
     if (sal?.id) {
@@ -223,11 +225,12 @@ export default function LicenciementFlow() {
       const co = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "lettre-licenciement", slug: "lettre-licenciement" }),
+        body: JSON.stringify({ type: "lettre-licenciement", slug: "lettre-licenciement", s: new URLSearchParams(window.location.search).get("s") ?? undefined }),
       });
       const cod = (await co.json().catch(() => ({}))) as { url?: string; paymentDisabled?: boolean; error?: string };
       if (cod?.url) {
-        sessionStorage.setItem("shiftoffice:pending:lettre-licenciement", JSON.stringify({ type: "lettre-licenciement", donnees, filename, docMeta }));
+        savePending("lettre-licenciement", { type: "lettre-licenciement", donnees, filename, docMeta, ctx: new URLSearchParams(window.location.search).get("s") ?? "" });
+        versStripe = true;
         window.location.assign(cod.url);
         return;
       }
@@ -252,7 +255,8 @@ export default function LicenciementFlow() {
     } catch {
       setErr("La génération a échoué. Réessayez.");
     } finally {
-      setBusy(false);
+      // Pendant la redirection vers Stripe, le bouton reste désactivé.
+      if (!versStripe) setBusy(false);
     }
   }
 
@@ -458,6 +462,7 @@ export default function LicenciementFlow() {
                   {busy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                   {delais.ok ? `Générer la lettre — ${prixDoc("lettre-licenciement")} €` : "Corrigez les délais légaux pour générer"}
                 </button>
+                <MentionCgv />
               </div>
             )
           )}

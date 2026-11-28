@@ -18,9 +18,11 @@ export default function CgvPage() {
           Les présentes conditions générales de vente (CGV) régissent les ventes
           de documents au format PDF proposés sur le site{" "}
           <strong>shiftoffice.fr</strong> par{" "}
-          <strong>Shift Office</strong> (ci-après « Shift
-          Office »). Toute commande implique l&apos;acceptation sans réserve des
-          présentes CGV.
+          <strong>Johane Achouri</strong>, entrepreneur individuel (régime
+          micro-entrepreneur), 151 rue Albert Camus, 84100 Orange, SIRET
+          490&nbsp;415&nbsp;031&nbsp;00122, exploitant le site sous le nom
+          commercial Shift Office (ci-après «&nbsp;Shift Office&nbsp;»). Toute
+          commande implique l&apos;acceptation sans réserve des présentes CGV.
         </p>
       </LegalSection>
 
@@ -109,8 +111,9 @@ export default function CgvPage() {
         <p>
           Hors le cas de renonciation visé ci-dessus, un remboursement pourra
           être accordé en cas de problème technique ayant empêché la génération
-          ou le téléchargement du document commandé et payé, après prise de
-          contact avec notre support. La demande doit être adressée à{" "}
+          ou le téléchargement du document commandé et payé, ou si le document
+          généré est illisible ou corrompu, après prise de contact avec notre
+          support. La demande doit être adressée à{" "}
           <strong>johaneshift@gmail.com</strong> dans un délai de 14 jours.
         </p>
       </LegalSection>

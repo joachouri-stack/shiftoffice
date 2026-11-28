@@ -30,7 +30,7 @@ export default function CguPage() {
         </p>
         <p>
           Shift Office s&apos;efforce d&apos;assurer la disponibilité du service
-          24h/24 mais ne saurait être tenu responsable d&apos;une interruption,
+          24 h/24 mais ne saurait être tenu responsable d&apos;une interruption,
           notamment pour maintenance ou cause de force majeure.
         </p>
       </LegalSection>
@@ -65,8 +65,8 @@ export default function CguPage() {
       <LegalSection n={5} title="Propriété intellectuelle">
         <p>
           Le site, sa charte graphique, ses textes et ses modèles sont protégés
-          par le droit de la propriété intellectuelle. Le document généré et
-          payé peut être librement utilisé par le client pour ses propres
+          par le droit de la propriété intellectuelle. Le document généré
+          (gratuit ou payant) peut être librement utilisé par le client pour ses propres
           besoins, mais le modèle sous-jacent et le site ne peuvent être
           reproduits ou exploités sans autorisation.
         </p>

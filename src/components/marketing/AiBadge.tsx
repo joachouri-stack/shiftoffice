@@ -24,7 +24,7 @@ export function AiBadge() {
   if (!show) return null;
 
   return (
-    <span className="border-orange/30 bg-orange/10 text-orange inline-flex items-center gap-1.5 rounded-full border px-[16px] py-[7px] text-[0.7rem] font-bold uppercase tracking-[0.16em]">
+    <span className="border-orange/30 bg-orange/10 text-orange inline-flex items-center gap-1.5 rounded-full border px-[16px] py-[7px] text-xs font-bold uppercase tracking-[0.16em]">
       ✨ Boosté par l&apos;IA
     </span>
   );

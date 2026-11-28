@@ -7,7 +7,7 @@ const STEPS = [
   {
     n: "02",
     title: "Remplissez le formulaire guidé",
-    text: "Un formulaire simple, ou laissez l'assistant IA vous poser les questions une à une.",
+    text: "Un formulaire simple et guidé, étape par étape. Vos entreprises et salariés sont mémorisés pour les fois suivantes.",
   },
   {
     n: "03",
@@ -21,7 +21,7 @@ export function Etapes() {
     <section id="etapes" className="bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-or text-sm font-bold uppercase tracking-[0.16em]">
+          <p className="text-or-border text-sm font-bold uppercase tracking-[0.16em]">
             Comment ça marche
           </p>
           <h2 className="font-display text-noir mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">

@@ -164,14 +164,14 @@ export function EntrepriseStep({ onSave }: { onSave: (e: LocalEntreprise) => voi
         <span className="bg-or/20 h-px flex-1" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className={FIELD} placeholder="Nom de l'entreprise *" value={f.nom} onChange={(e) => set("nom", e.target.value)} />
-        <input className={FIELD} placeholder="SIRET" value={f.siret ?? ""} onChange={(e) => set("siret", e.target.value)} />
+        <input className={FIELD} aria-label="Nom de l'entreprise" placeholder="Nom de l'entreprise *" value={f.nom} onChange={(e) => set("nom", e.target.value)} />
+        <input className={FIELD} aria-label="SIRET" placeholder="SIRET" value={f.siret ?? ""} onChange={(e) => set("siret", e.target.value)} />
       </div>
-      <input className={FIELD} placeholder="Adresse" value={f.adresse ?? ""} onChange={(e) => set("adresse", e.target.value)} />
+      <input className={FIELD} aria-label="Adresse" placeholder="Adresse" value={f.adresse ?? ""} onChange={(e) => set("adresse", e.target.value)} />
       <div className="grid gap-3 sm:grid-cols-3">
-        <input className={FIELD} placeholder="Code postal" value={f.codePostal ?? ""} onChange={(e) => set("codePostal", e.target.value)} />
-        <input className={FIELD} placeholder="Ville" value={f.ville ?? ""} onChange={(e) => set("ville", e.target.value)} />
-        <input className={FIELD} placeholder="Convention (optionnel)" value={f.convention ?? ""} onChange={(e) => set("convention", e.target.value)} />
+        <input className={FIELD} aria-label="Code postal" placeholder="Code postal" value={f.codePostal ?? ""} onChange={(e) => set("codePostal", e.target.value)} />
+        <input className={FIELD} aria-label="Ville" placeholder="Ville" value={f.ville ?? ""} onChange={(e) => set("ville", e.target.value)} />
+        <input className={FIELD} aria-label="Convention (optionnel)" placeholder="Convention" value={f.convention ?? ""} onChange={(e) => set("convention", e.target.value)} />
       </div>
       <p className="text-gris text-xs">
         La convention collective se remplit automatiquement via la recherche
@@ -179,8 +179,8 @@ export function EntrepriseStep({ onSave }: { onSave: (e: LocalEntreprise) => voi
         sur une ancienne fiche de paie ou sur le contrat de travail.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className={FIELD} placeholder="Représentant (ex. Jean Martin)" value={f.representantNom ?? ""} onChange={(e) => set("representantNom", e.target.value)} />
-        <input className={FIELD} placeholder="Qualité (Gérant…)" value={f.representantQualite ?? ""} onChange={(e) => set("representantQualite", e.target.value)} />
+        <input className={FIELD} aria-label="Représentant" placeholder="Représentant (ex. Jean Martin)" value={f.representantNom ?? ""} onChange={(e) => set("representantNom", e.target.value)} />
+        <input className={FIELD} aria-label="Qualité (Gérant…)" placeholder="Qualité (Gérant…)" value={f.representantQualite ?? ""} onChange={(e) => set("representantQualite", e.target.value)} />
       </div>
       <RequisHint msg={f.nom.trim() ? null : "Indiquez au moins le nom de l'entreprise pour continuer."} />
       <div className="flex justify-end">
@@ -249,22 +249,22 @@ export function SalarieStep({ onSelect }: { onSelect: (s: LocalSalarie) => void 
       <h3 className="text-noir font-display text-lg font-bold">Le salarié</h3>
       <p className="text-gris -mt-2 text-xs">Saisi une fois — repris automatiquement sur chaque document.</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className={FIELD} placeholder="Nom et prénom *" value={f.nom} onChange={(e) => set("nom", e.target.value)} />
-        <input className={FIELD} placeholder="Poste" value={f.poste} onChange={(e) => set("poste", e.target.value)} />
+        <input className={FIELD} aria-label="Nom et prénom" placeholder="Nom et prénom *" value={f.nom} onChange={(e) => set("nom", e.target.value)} />
+        <input className={FIELD} aria-label="Poste" placeholder="Poste" value={f.poste} onChange={(e) => set("poste", e.target.value)} />
       </div>
-      <input className={FIELD} placeholder="Adresse du salarié" value={f.adresse} onChange={(e) => set("adresse", e.target.value)} />
+      <input className={FIELD} aria-label="Adresse du salarié" placeholder="Adresse du salarié" value={f.adresse} onChange={(e) => set("adresse", e.target.value)} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className={FIELD} placeholder="Salaire brut mensuel (€)" inputMode="decimal" value={f.salaire} onChange={(e) => set("salaire", e.target.value)} />
-        <input className={FIELD} placeholder="N° de sécurité sociale" value={f.numeroSecu} onChange={(e) => set("numeroSecu", e.target.value)} />
+        <input className={FIELD} aria-label="Salaire brut mensuel (€)" placeholder="Salaire brut mensuel (€)" inputMode="decimal" value={f.salaire} onChange={(e) => set("salaire", e.target.value)} />
+        <input className={FIELD} aria-label="N° de sécurité sociale" placeholder="N° de sécurité sociale" value={f.numeroSecu} onChange={(e) => set("numeroSecu", e.target.value)} />
       </div>
-      <input className={FIELD} type="email" placeholder="Email du salarié (pour l'envoi)" value={f.email} onChange={(e) => set("email", e.target.value)} />
+      <input className={FIELD} type="email" aria-label="Email du salarié (pour l'envoi)" placeholder="Email du salarié (pour l'envoi)" value={f.email} onChange={(e) => set("email", e.target.value)} />
       <div className="grid gap-3 sm:grid-cols-3">
-        <input className={FIELD} placeholder="Date d'entrée" value={f.dateEntree} onChange={(e) => set("dateEntree", formatDateInput(e.target.value, f.dateEntree))} />
+        <input className={FIELD} aria-label="Date d'entrée" placeholder="Date d'entrée" value={f.dateEntree} onChange={(e) => set("dateEntree", formatDateInput(e.target.value, f.dateEntree))} />
         <select className={FIELD} value={f.typeContrat} onChange={(e) => set("typeContrat", e.target.value)}>
           <option value="CDI">CDI</option>
           <option value="CDD">CDD</option>
         </select>
-        <input className={FIELD} placeholder="Classification (optionnel)" value={f.classification} onChange={(e) => set("classification", e.target.value)} />
+        <input className={FIELD} aria-label="Classification (optionnel)" placeholder="Classification" value={f.classification} onChange={(e) => set("classification", e.target.value)} />
       </div>
       <p className="text-gris text-xs">
         La classification (ex. «&nbsp;Employé Niveau II&nbsp;») figure sur le
@@ -282,5 +282,22 @@ export function SalarieStep({ onSelect }: { onSelect: (s: LocalSalarie) => void 
         </button>
       </div>
     </form>
+  );
+}
+
+/* ───────────── Mention légale sous le bouton de paiement ─────────────
+   Consentement exprès à l'exécution immédiate (art. L. 221-28 13° du Code
+   de la consommation) : sans lui, le droit de rétractation de 14 jours
+   s'appliquerait à un document déjà livré. */
+export function MentionCgv() {
+  return (
+    <p className="text-gris mt-2 text-center text-xs leading-relaxed">
+      En payant, vous acceptez les{" "}
+      <a href="/cgv" target="_blank" rel="noreferrer" className="underline hover:text-noir">
+        CGV
+      </a>
+      , demandez la génération immédiate du document et renoncez à votre
+      droit de rétractation.
+    </p>
   );
 }

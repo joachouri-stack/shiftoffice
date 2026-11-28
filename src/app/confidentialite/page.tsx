@@ -49,7 +49,7 @@ export default function ConfidentialitePage() {
         <ul>
           <li>
             <strong>Données de compte</strong> : adresse email et mot de passe
-            (stocké sous forme chiffrée), uniquement si vous créez un compte.
+            (stocké sous forme hachée), uniquement si vous créez un compte.
           </li>
           <li>
             <strong>Données saisies dans les formulaires</strong> : informations
@@ -90,9 +90,10 @@ export default function ConfidentialitePage() {
       <LegalSection n={5} title="Conservation des données">
         <ul>
           <li>
-            <strong>Sans compte</strong> : aucune conservation côté serveur ;
-            vous pouvez effacer les données locales à tout moment depuis votre
-            navigateur.
+            <strong>Sans compte</strong> : aucune donnée personnelle conservée
+            côté serveur (seule une mesure d&apos;audience anonyme est
+            enregistrée) ; vous pouvez effacer les données locales à tout moment
+            depuis votre navigateur.
           </li>
           <li>
             <strong>Avec un compte</strong> : les données de votre espace sont
@@ -121,9 +122,18 @@ export default function ConfidentialitePage() {
           <li>
             <strong>Anthropic</strong> — assistance de rédaction par
             intelligence artificielle : lorsque vous cliquez sur «&nbsp;Améliorer
-            avec l&apos;IA&nbsp;», le texte concerné est transmis à
+            avec l&apos;IA&nbsp;» ou «&nbsp;Rédiger l&apos;objet social avec
+            l&apos;IA&nbsp;», le texte concerné est transmis à
             l&apos;API d&apos;Anthropic le temps du traitement. Ces contenus ne
             sont pas utilisés pour entraîner des modèles.
+          </li>
+          <li>
+            <strong>Fournisseur d&apos;envoi d&apos;emails</strong>{" "}
+            (Gmail/Hostinger ou Resend) — envoi des documents PDF par email.
+          </li>
+          <li>
+            <strong>Google</strong> — connexion avec un compte Google, si vous
+            l&apos;utilisez.
           </li>
           <li>
             <strong>Hostinger International Ltd</strong> — hébergement du site
@@ -131,8 +141,18 @@ export default function ConfidentialitePage() {
           </li>
         </ul>
         <p>
+          Certains prestataires (Stripe, Anthropic) sont situés aux États-Unis ;
+          ces transferts sont encadrés par des garanties appropriées (clauses
+          contractuelles types).
+        </p>
+        <p>
           Aucune donnée n&apos;est vendue ou cédée à des tiers à des fins
           commerciales.
+        </p>
+        <p>
+          <strong>Mesure d&apos;audience</strong> : nous mesurons la
+          fréquentation de façon anonyme (pages vues, provenance), sans cookie
+          et sans adresse IP stockée.
         </p>
       </LegalSection>
 

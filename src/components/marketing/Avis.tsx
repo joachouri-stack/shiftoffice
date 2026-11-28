@@ -1,55 +1,41 @@
-import { Star } from "lucide-react";
+import { FileText } from "lucide-react";
 
-type Review = {
-  text: string;
-  name: string;
-  role: string;
+type UseCase = {
+  profile: string;
   doc: string;
-  initials: string;
+  text: string;
 };
 
-const REVIEWS: Review[] = [
+const USE_CASES: UseCase[] = [
   {
-    text: "Fiche de paie générée en 3 minutes, conforme et bien présentée.",
-    name: "Marie D.",
-    role: "Gérante PME",
+    profile: "La gérante d'une PME",
     doc: "Fiche de paie",
-    initials: "MD",
+    text: "Génère chaque mois les fiches de paie de ses salariés en 2 minutes, cotisations calculées automatiquement.",
   },
   {
-    text: "Plus besoin d'appeler mon comptable pour un contrat CDD.",
-    name: "Karim B.",
-    role: "Artisan",
+    profile: "Un artisan plombier",
     doc: "Contrat de travail",
-    initials: "KB",
+    text: "Rédige un contrat CDD conforme pour un renfort de chantier, sans passer par un comptable.",
   },
   {
-    text: "La quittance gratuite m'a sauvé la mise un dimanche soir.",
-    name: "Sophie L.",
-    role: "Propriétaire",
+    profile: "Un propriétaire bailleur",
     doc: "Quittance de loyer",
-    initials: "SL",
+    text: "Édite gratuitement la quittance mensuelle de son locataire, même un dimanche soir.",
   },
   {
-    text: "Rupture conventionnelle avec CERFA inclus, impeccable.",
-    name: "Thomas M.",
-    role: "DRH TPE",
+    profile: "Le dirigeant d'une TPE",
     doc: "Rupture conventionnelle",
-    initials: "TM",
+    text: "Prépare une convention de rupture conforme, avec l'indemnité calculée automatiquement.",
   },
   {
-    text: "Simple, rapide et conforme. Exactement ce dont j'avais besoin.",
-    name: "Cherryne T.",
-    role: "Auto-entrepreneuse",
+    profile: "Une auto-entrepreneuse",
     doc: "Attestation employeur",
-    initials: "CT",
+    text: "Remet une attestation conforme en 2 minutes, sans créer de compte.",
   },
   {
-    text: "Statuts SASU générés en 10 minutes pour 19€. Incroyable.",
-    name: "Alexandre P.",
-    role: "Créateur d'entreprise",
+    profile: "Un créateur de SASU",
     doc: "Statuts de société",
-    initials: "AP",
+    text: "Génère les statuts de sa société en 2 minutes pour 19 €, prêts à déposer.",
   },
 ];
 
@@ -58,38 +44,29 @@ export function Avis() {
     <section className="bg-creme py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-or text-sm font-bold uppercase tracking-[0.16em]">
-            Ils nous font confiance
+          <p className="text-or-border text-sm font-bold uppercase tracking-[0.16em]">
+            Cas d&apos;usage
           </p>
           <h2 className="font-display text-noir mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Ce qu'en disent nos clients
+            Pensé pour les indépendants
           </h2>
         </div>
 
         {/* Scroll horizontal sur mobile, grille sur desktop */}
         <div className="mt-12 flex snap-x gap-5 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
-          {REVIEWS.map((r) => (
+          {USE_CASES.map((c) => (
             <article
-              key={r.name}
+              key={c.profile}
               className="border-or/20 w-[85vw] max-w-sm shrink-0 snap-start rounded-xl border bg-white p-6 shadow-sm sm:w-auto sm:max-w-none"
             >
-              <div className="text-or flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={16} fill="currentColor" strokeWidth={0} />
-                ))}
-              </div>
-              <p className="text-noir mt-3 leading-relaxed">
-                &laquo;&nbsp;{r.text}&nbsp;&raquo;
-              </p>
+              <p className="text-noir leading-relaxed">{c.text}</p>
               <div className="mt-5 flex items-center gap-3">
-                <span className="bg-or/15 text-or-d font-display grid h-10 w-10 place-items-center rounded-full text-sm font-bold">
-                  {r.initials}
+                <span className="bg-or/15 text-or-d grid h-10 w-10 place-items-center rounded-full">
+                  <FileText size={18} />
                 </span>
                 <div>
-                  <p className="text-noir text-sm font-bold">{r.name}</p>
-                  <p className="text-gris text-xs">
-                    {r.role} · {r.doc}
-                  </p>
+                  <p className="text-noir text-sm font-bold">{c.profile}</p>
+                  <p className="text-gris text-xs">{c.doc}</p>
                 </div>
               </div>
             </article>

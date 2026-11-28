@@ -25,7 +25,7 @@ export function Footer() {
           ))}
         </nav>
         <p className="text-sm text-white/30">
-          © 2026 Shift Office — Tous droits réservés.
+          © {new Date().getFullYear()} Shift Office — Tous droits réservés.
         </p>
       </div>
     </footer>

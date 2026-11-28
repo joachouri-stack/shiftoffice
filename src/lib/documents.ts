@@ -28,8 +28,8 @@ export const DOCUMENTS: DocItem[] = [
     title: "Fiche de paie",
     badge: "Le + demandé",
     price: 8,
-    desc: "Bulletin de salaire conforme, cotisations URSSAF 2026 calculées automatiquement.",
-    tags: ["URSSAF 2026", "Cotisations", "Cumuls annuels"],
+    desc: "Bulletin de salaire conforme, cotisations URSSAF à jour calculées automatiquement.",
+    tags: ["URSSAF à jour", "Cotisations", "Net imposable"],
     free: false,
   },
   {
@@ -37,7 +37,7 @@ export const DOCUMENTS: DocItem[] = [
     title: "Certificat de travail",
     badge: "Gratuit",
     price: 0,
-    desc: "Certificat de travail officiel à remettre au salarié en fin de contrat.",
+    desc: "Certificat de travail conforme à remettre au salarié en fin de contrat.",
     tags: ["Fin de contrat", "Sans compte", "PDF immédiat"],
     free: true,
   },
@@ -47,7 +47,7 @@ export const DOCUMENTS: DocItem[] = [
     badge: "CDI / CDD",
     price: 5,
     desc: "CDI ou CDD avec toutes les clauses légales obligatoires.",
-    tags: ["Clauses légales", "Période d'essai", "Convention"],
+    tags: ["Clauses légales", "Période d'essai", "Convention collective"],
     free: false,
   },
   // ── Rangée 2 : les gratuits du quotidien ─────────────────────
@@ -56,8 +56,8 @@ export const DOCUMENTS: DocItem[] = [
     title: "Attestation employeur",
     badge: "Gratuit",
     price: 0,
-    desc: "Attestation employeur officielle, prête à remettre, sans compte.",
-    tags: ["Officiel", "Sans compte", "PDF immédiat"],
+    desc: "Attestation de travail conforme, prête à remettre, sans compte (différente de l'attestation France Travail).",
+    tags: ["Mentions obligatoires", "Sans compte", "PDF immédiat"],
     free: true,
   },
   {
@@ -82,19 +82,19 @@ export const DOCUMENTS: DocItem[] = [
   {
     slug: "solde-tout-compte",
     title: "Solde de tout compte",
-    badge: "Officiel",
+    badge: "Fin de contrat",
     price: 3,
-    desc: "Reçu pour solde de tout compte avec calcul des indemnités.",
+    desc: "Reçu pour solde de tout compte : salaire, congés payés et indemnités détaillés, total calculé.",
     tags: ["Indemnités", "Congés payés", "Reçu légal"],
     free: false,
   },
   {
     slug: "rupture-conventionnelle",
     title: "Rupture conventionnelle",
-    badge: "CERFA inclus",
+    badge: "Indemnité calculée",
     price: 5,
-    desc: "Formulaire CERFA officiel et indemnité spécifique calculée.",
-    tags: ["CERFA 14598", "Indemnité", "Délai 15 j"],
+    desc: "Convention de rupture conforme, indemnité spécifique calculée. Demande d'homologation à faire sur TéléRC.",
+    tags: ["Homologation TéléRC", "Indemnité", "Rétractation 15 j"],
     free: false,
   },
   {
@@ -102,7 +102,7 @@ export const DOCUMENTS: DocItem[] = [
     title: "Lettre de licenciement",
     badge: "Légal",
     price: 12,
-    desc: "Lettre officielle avec calcul des indemnités et vérification des délais légaux 2026.",
+    desc: "Lettre conforme avec calcul des indemnités et délais légaux vérifiés.",
     tags: ["Indemnités calculées", "Délais légaux", "Faute grave", "Licenciement éco"],
     free: false,
   },
@@ -110,18 +110,18 @@ export const DOCUMENTS: DocItem[] = [
   {
     slug: "avenant-contrat",
     title: "Avenant au contrat",
-    badge: "Nouveau",
+    badge: "Flexible",
     price: 5,
     desc: "Modification du contrat : salaire, poste, horaires, prolongation CDD.",
-    tags: ["Salaire", "Poste", "Temps partiel", "Clauses 2026"],
+    tags: ["Salaire", "Poste", "Temps partiel", "Clauses à jour"],
     free: false,
   },
   {
     slug: "statuts-societe",
     title: "Statuts de société",
-    badge: "SASU / EURL",
+    badge: "SAS / SARL",
     price: 19,
-    desc: "Statuts juridiques pour créer votre société (SASU, EURL, SARL).",
+    desc: "Statuts juridiques pour créer votre société (SAS, SASU, SARL, EURL).",
     tags: ["SASU / EURL", "Capital", "Gérance"],
     free: false,
   },
@@ -137,7 +137,7 @@ export const DOCUMENTS: DocItem[] = [
 ];
 
 export function formatPrice(price: number): string {
-  return price === 0 ? "Gratuit" : `${price}€`;
+  return price === 0 ? "Gratuit" : `${price} €`;
 }
 
 /** Route du parcours de génération d'un document (seul « fiche-paie » diffère de son slug). */

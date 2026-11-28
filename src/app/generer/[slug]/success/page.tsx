@@ -3,24 +3,35 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Download, Loader2, XCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Download,
+  Loader2,
+  Mail,
+  RefreshCw,
+  XCircle,
+} from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmailCopy } from "@/components/documents/EmailCopy";
 import { DOCUMENTS } from "@/lib/documents";
 import { localStore, type LocalFiche, type LocalDoc } from "@/lib/local/store";
 import { savePdf } from "@/lib/local/pdfs";
 import { clearDraft } from "@/lib/local/draft";
+import { loadPending, clearPending, type PendingDoc } from "@/lib/local/pending";
 
-type Pending = {
-  type: string;
-  donnees: Record<string, unknown>;
-  filename: string;
-  ficheMeta?: Omit<LocalFiche, "id">;
-  docMeta?: Omit<LocalDoc, "id">;
-};
+type Status = "loading" | "done" | "error" | "perdu";
 
-type Status = "loading" | "done" | "error";
-
+/**
+ * Page de retour après paiement Stripe : relit les données mises de côté
+ * avant la redirection (localStorage, voir lib/local/pending.ts), fait
+ * générer le PDF par le serveur (qui vérifie le paiement) et le télécharge.
+ *
+ * Filets de sécurité :
+ *  - données introuvables (autre appareil/navigateur) → état « perdu » qui
+ *    dit clairement de NE PAS repayer et donne la référence du paiement ;
+ *  - échec de génération → bouton « Réessayer » (jamais « repayer »).
+ */
 function SuccessInner() {
   const params = useParams<{ slug: string }>();
   const search = useSearchParams();
@@ -29,37 +40,29 @@ function SuccessInner() {
 
   const [status, setStatus] = useState<Status>("loading");
   const [message, setMessage] = useState("");
-  const pendingRef = useRef<Pending | null>(null);
+  const [pending, setPending] = useState<PendingDoc | null>(null);
   const started = useRef(false);
 
-  async function run() {
-    const key = `shiftoffice:pending:${params.slug}`;
-    const raw =
-      typeof window !== "undefined" ? sessionStorage.getItem(key) : null;
-    if (!raw) {
-      setStatus("error");
-      setMessage(
-        "Les informations du document ne sont plus disponibles (session expirée). Reprenez le formulaire."
-      );
+  async function run(premierAppel = false) {
+    // Au premier appel (depuis l'effet), le statut est déjà « loading ».
+    if (!premierAppel) setStatus("loading");
+    let p = pending;
+    if (!p) {
+      p = loadPending(params.slug);
+      if (p) setPending(p);
+    }
+    if (!p) {
+      setStatus("perdu");
       return;
     }
-    let pending: Pending;
-    try {
-      pending = JSON.parse(raw) as Pending;
-    } catch {
-      setStatus("error");
-      setMessage("Données du document illisibles. Reprenez le formulaire.");
-      return;
-    }
-    pendingRef.current = pending;
 
     try {
       const res = await fetch("/api/documents/generer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type_document: pending.type,
-          donnees: pending.donnees,
+          type_document: p.type,
+          donnees: p.donnees,
           session_id: sessionId,
         }),
       });
@@ -67,49 +70,49 @@ function SuccessInner() {
         setStatus("error");
         setMessage(
           res.status === 402
-            ? "Le paiement n'a pas pu être confirmé. Si vous avez été débité, contactez-nous."
-            : "La génération a échoué. Réessayez le téléchargement."
+            ? "Le paiement n'a pas pu être confirmé. Si vous avez été débité, écrivez-nous à johaneshift@gmail.com avec la référence ci-dessous."
+            : "La génération a échoué — vos informations sont conservées, cliquez sur « Réessayer »."
         );
         return;
       }
       const blob = await res.blob();
-      triggerDownload(blob, pending.filename);
-      // Fiche de paie : on enregistre dans l'espace local (historique + reprise).
-      if (pending.ficheMeta) {
+      triggerDownload(blob, p.filename);
+      // Historique local : fiche de paie (reprise) et/ou document (PDF).
+      if (p.ficheMeta) {
         try {
-          localStore.addFiche(pending.ficheMeta);
+          localStore.addFiche(p.ficheMeta as Omit<LocalFiche, "id">);
         } catch {
           /* historique best-effort */
         }
       }
-      if (pending.docMeta) {
+      if (p.docMeta) {
         try {
-          void savePdf(localStore.addDocument(pending.docMeta).id, blob);
+          void savePdf(
+            localStore.addDocument(p.docMeta as Omit<LocalDoc, "id">).id,
+            blob
+          );
         } catch {
           /* historique best-effort */
         }
       }
-      sessionStorage.removeItem(key);
-      clearDraft(params.slug);
+      clearPending(params.slug);
+      // Purge du brouillon : la case exacte dépend du contexte (?s=salarié).
+      clearDraft(p.ctx ? `${params.slug}:${p.ctx}` : params.slug);
       setStatus("done");
     } catch {
       setStatus("error");
-      setMessage("Une erreur réseau est survenue. Réessayez le téléchargement.");
+      setMessage(
+        "Une erreur réseau est survenue — vos informations sont conservées, cliquez sur « Réessayer »."
+      );
     }
   }
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    run();
+    run(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  function retry() {
-    const pending = pendingRef.current;
-    if (!pending) return;
-    triggerDownloadFromApi(pending, sessionId, setStatus, setMessage, params.slug);
-  }
 
   return (
     <div className="bg-creme min-h-dvh">
@@ -132,10 +135,10 @@ function SuccessInner() {
             <>
               <Loader2 size={40} className="text-or mx-auto animate-spin" />
               <h1 className="font-display text-noir mt-5 text-2xl font-extrabold">
-                Paiement confirmé
+                Vérification du paiement…
               </h1>
               <p className="text-gris mt-2 text-sm">
-                Nous générons votre {doc?.title ?? "document"}…
+                Nous générons votre document ({doc?.title ?? params.slug})…
               </p>
             </>
           )}
@@ -147,22 +150,22 @@ function SuccessInner() {
                 Document généré 🎉
               </h1>
               <p className="text-gris mt-2 text-sm">
-                Votre {doc?.title ?? "document"} a été téléchargé — il reste
-                disponible dans Mon espace. Le téléchargement ne démarre
-                pas&nbsp;?
+                Votre document «&nbsp;{doc?.title ?? params.slug}&nbsp;» a été
+                téléchargé — il reste disponible dans Mon espace. Le
+                téléchargement ne démarre pas&nbsp;?
               </p>
               <button
-                onClick={retry}
+                onClick={() => run()}
                 className="bg-orange hover:bg-orange-d mt-5 inline-flex items-center justify-center gap-2 rounded-[10px] px-6 py-3 text-sm font-bold text-white transition-colors"
               >
                 <Download size={16} />
                 Télécharger à nouveau
               </button>
-              {pendingRef.current && (
+              {pending && (
                 <div className="mx-auto mt-2 max-w-sm text-left">
                   <EmailCopy
-                    type={pendingRef.current.type}
-                    donnees={pendingRef.current.donnees}
+                    type={pending.type}
+                    donnees={pending.donnees}
                     sessionId={sessionId}
                   />
                 </div>
@@ -183,9 +186,52 @@ function SuccessInner() {
                 Un souci est survenu
               </h1>
               <p className="text-gris mt-2 text-sm">{message}</p>
+              {sessionId && (
+                <p className="text-gris mt-2 break-all text-xs">
+                  Référence du paiement&nbsp;: {sessionId}
+                </p>
+              )}
+              <button
+                onClick={() => run()}
+                className="bg-orange hover:bg-orange-d mt-5 inline-flex items-center justify-center gap-2 rounded-[10px] px-6 py-3 text-sm font-bold text-white transition-colors"
+              >
+                <RefreshCw size={16} />
+                Réessayer
+              </button>
+              <p className="text-gris mt-4 text-xs">
+                Le problème persiste&nbsp;? Ne payez pas une seconde fois&nbsp;:
+                écrivez-nous à <strong>johaneshift@gmail.com</strong> avec la
+                référence ci-dessus, nous vous enverrons votre document.
+              </p>
+            </>
+          )}
+
+          {status === "perdu" && (
+            <>
+              <Mail size={44} className="text-or-d mx-auto" />
+              <h1 className="font-display text-noir mt-5 text-2xl font-extrabold">
+                Votre paiement est bien enregistré
+              </h1>
+              <p className="text-gris mt-3 text-sm leading-relaxed">
+                Mais les informations saisies ne sont plus disponibles sur cet
+                appareil (onglet, navigateur ou appareil différent).{" "}
+                <strong className="text-noir">
+                  Ne payez pas une seconde fois.
+                </strong>{" "}
+                Vérifiez d&apos;abord votre boîte email&nbsp;: le document vous
+                a peut-être déjà été envoyé. Sinon, écrivez-nous à{" "}
+                <strong className="text-noir">johaneshift@gmail.com</strong>{" "}
+                avec la référence ci-dessous — nous vous enverrons votre
+                document.
+              </p>
+              {sessionId && (
+                <p className="bg-creme text-noir mt-4 break-all rounded-lg px-3 py-2 text-xs font-semibold">
+                  Référence du paiement&nbsp;: {sessionId}
+                </p>
+              )}
               <Link
-                href={`/generer/${params.slug}`}
-                className="bg-noir mt-5 inline-flex items-center justify-center gap-2 rounded-[10px] px-6 py-3 text-sm font-bold text-white transition-colors hover:opacity-90"
+                href={`/${params.slug === "fiche-paie" ? "fiche-de-paie" : params.slug}`}
+                className="text-gris hover:text-noir mt-5 inline-block text-sm font-semibold underline"
               >
                 Revenir au formulaire
               </Link>
@@ -206,36 +252,6 @@ function triggerDownload(blob: Blob, filename: string) {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-}
-
-async function triggerDownloadFromApi(
-  pending: Pending,
-  sessionId: string,
-  setStatus: (s: Status) => void,
-  setMessage: (m: string) => void,
-  slug: string
-) {
-  try {
-    const res = await fetch("/api/documents/generer", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type_document: pending.type,
-        donnees: pending.donnees,
-        session_id: sessionId,
-      }),
-    });
-    if (!res.ok) {
-      setStatus("error");
-      setMessage("Le nouveau téléchargement a échoué.");
-      return;
-    }
-    triggerDownload(await res.blob(), pending.filename);
-    sessionStorage.removeItem(`shiftoffice:pending:${slug}`);
-  } catch {
-    setStatus("error");
-    setMessage("Une erreur réseau est survenue.");
-  }
 }
 
 export default function SuccessPage() {

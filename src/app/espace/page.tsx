@@ -131,6 +131,14 @@ export default function EspaceLocalPage() {
   }, [userEmail]);
 
   async function seDeconnecter() {
+    // Confidentialité : la déconnexion efface les données locales ET les PDF
+    // stockés sur cet appareil (jamais synchronisés). On prévient avant.
+    if (
+      !window.confirm(
+        "Se déconnecter ?\n\nPar confidentialité, les données locales et les PDF stockés sur cet appareil seront effacés. Vos entreprises, salariés et historique restent dans votre compte, mais les PDF ne sont pas re-téléchargeables depuis le cloud : téléchargez d'abord ceux que vous voulez garder."
+      )
+    )
+      return;
     const sb = createClient();
     await sb.auth.signOut();
     // Confidentialité : on efface les données locales (elles restent dans le
@@ -374,11 +382,12 @@ export default function EspaceLocalPage() {
                           </button>
                           <button
                             onClick={() => {
+                              if (!window.confirm(`Supprimer l'entreprise « ${e.nom} » ? Cette action est définitive.`)) return;
                               localStore.removeEntreprise(e.id);
                               refreshEnts();
                             }}
                             aria-label={`Supprimer ${e.nom}`}
-                            className="text-gris hover:bg-red-50 hover:text-red-600 grid h-8 w-8 place-items-center rounded-lg transition-colors"
+                            className="text-gris hover:bg-red-50 hover:text-red-600 grid h-10 w-10 place-items-center rounded-lg transition-colors"
                           >
                             <Trash2 size={15} />
                           </button>
@@ -500,11 +509,12 @@ export default function EspaceLocalPage() {
                       </button>
                       <button
                         onClick={() => {
+                          if (!window.confirm(`Supprimer le salarié « ${s.nom} » ? Sa fiche (salaire, n° de sécu, dates…) sera définitivement effacée.`)) return;
                           localStore.removeSalarie(s.id);
                           setSalaries(localStore.getSalaries());
                         }}
                         aria-label={`Supprimer ${s.nom}`}
-                        className="text-gris hover:bg-red-50 hover:text-red-600 grid h-8 w-8 place-items-center rounded-lg transition-colors"
+                        className="text-gris hover:bg-red-50 hover:text-red-600 grid h-10 w-10 place-items-center rounded-lg transition-colors"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -573,11 +583,12 @@ export default function EspaceLocalPage() {
                       </Link>
                       <button
                         onClick={() => {
+                          if (!window.confirm(`Supprimer la location de « ${b.locataire} » ? Cette action est définitive.`)) return;
                           localStore.removeBien(b.id);
                           setBiens(localStore.getBiens());
                         }}
                         aria-label={`Supprimer ${b.locataire}`}
-                        className="text-gris hover:bg-red-50 hover:text-red-600 grid h-8 w-8 place-items-center rounded-lg transition-colors"
+                        className="text-gris hover:bg-red-50 hover:text-red-600 grid h-10 w-10 place-items-center rounded-lg transition-colors"
                       >
                         <Trash2 size={15} />
                       </button>

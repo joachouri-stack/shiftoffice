@@ -8,6 +8,7 @@ import {
 import "./globals.css";
 import { SyncBoot } from "@/components/SyncBoot";
 import { Track } from "@/components/analytics/Track";
+import { PaiementAnnule } from "@/components/PaiementAnnule";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -42,13 +43,16 @@ const officeFont = Instrument_Sans({
 const SITE_URL = "https://shiftoffice.fr";
 const TITLE = "Shift Office — Vos documents légaux en 2 minutes";
 const DESCRIPTION =
-  "Fiches de paie, contrats, quittances, statuts… Générez vos documents RH et administratifs conformes 2026 en 2 minutes. Sans comptable, sans erreur, sans prise de tête.";
+  "Fiches de paie, contrats, quittances, statuts… Générez vos documents RH et administratifs conformes à la législation en vigueur, en 2 minutes. Sans comptable, sans abonnement, sans prise de tête.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: "%s | Shift Office" },
   description: DESCRIPTION,
   applicationName: "Shift Office",
+  // Canonical par page (résolu contre metadataBase) — évite le contenu
+  // dupliqué aux yeux de Google.
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     locale: "fr_FR",
@@ -83,6 +87,7 @@ export default function RootLayout({
       <body className="bg-noir font-sans">
         <SyncBoot />
         <Track />
+        <PaiementAnnule />
         {children}
       </body>
     </html>

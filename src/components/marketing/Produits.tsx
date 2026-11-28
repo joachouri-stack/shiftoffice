@@ -7,14 +7,14 @@ export function Produits() {
     <section id="produits" className="bg-creme py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-or text-sm font-bold uppercase tracking-[0.16em]">
+          <p className="text-or-border text-sm font-bold uppercase tracking-[0.16em]">
             Documents disponibles
           </p>
           <h2 className="font-display text-noir mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
             Choisissez votre document
           </h2>
           <p className="text-gris mt-4 text-lg leading-relaxed">
-            Conformes à la législation française 2026. Remplissez, payez si
+            Conformes à la législation française en vigueur. Remplissez, payez si
             besoin, téléchargez votre PDF immédiatement.
           </p>
         </div>
@@ -49,7 +49,7 @@ function DocCard({ doc }: { doc: DocItem }) {
           {doc.tags.map((t) => (
             <span
               key={t}
-              className="border-or/60 rounded-md border bg-[#FDF0CC] px-2 py-0.5 text-[0.7rem] font-semibold text-[#7A5C1E]"
+              className="border-or/60 rounded-md border bg-[#FDF0CC] px-2 py-0.5 text-xs font-semibold text-[#7A5C1E]"
             >
               {t}
             </span>

@@ -2,7 +2,7 @@ import { ScrollLink } from "./ScrollLink";
 import { AiBadge } from "./AiBadge";
 
 const TRUST = [
-  "Conforme 2026",
+  "À jour de la législation",
   "PDF immédiat",
   "Sans abonnement",
   "Paiement sécurisé",
@@ -32,23 +32,23 @@ export function Hero() {
       <div className="relative z-10 mx-auto max-w-[720px] text-center">
         {/* Badges */}
         <div className="mb-7 flex flex-wrap items-center justify-center gap-2.5">
-          <span className="border-or/30 bg-or/10 text-or inline-flex items-center gap-2 rounded-full border px-[18px] py-[7px] text-[0.7rem] font-bold uppercase tracking-[0.16em]">
+          <span className="border-or/30 bg-or/10 text-or inline-flex items-center gap-2 rounded-full border px-[18px] py-[7px] text-xs font-bold uppercase tracking-[0.16em]">
             <span className="bg-or animate-pulse-dot h-1.5 w-1.5 rounded-full" />
-            ✦ Documents officiels — Conformes 2026
+            ✦ Documents conformes — À jour de la législation
           </span>
           <AiBadge />
         </div>
 
         {/* Titre */}
         <h1 className="font-display text-[clamp(3rem,6vw,5rem)] font-extrabold leading-[1.04] tracking-[-0.025em] text-white">
-          Vos documents <span className="text-orange">légaux</span>
+          Vos documents <span className="text-orange">légaux</span>{" "}
           <br />
           en <span className="text-or">2 minutes.</span>
         </h1>
 
         {/* Sous-titre principal */}
         <p className="font-display mt-3.5 text-xl font-bold tracking-[-0.01em] text-white/90 sm:text-2xl">
-          Sans comptable, sans erreur, sans prise de tête.
+          Sans comptable, sans abonnement, sans prise de tête.
         </p>
 
         {/* Sous-titre secondaire */}

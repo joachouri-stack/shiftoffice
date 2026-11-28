@@ -144,6 +144,16 @@ const titreDoc = (slug: string) =>
 
 const RESEAUX = [
   {
+    nom: "Stripe",
+    detail: "Encaissements, remboursements, virements vers votre banque",
+    href: "https://dashboard.stripe.com/",
+  },
+  {
+    nom: "Supabase",
+    detail: "Base de données et comptes — réactiver le projet s'il est en pause",
+    href: "https://supabase.com/dashboard",
+  },
+  {
     nom: "Meta Business Suite",
     detail: "Statistiques Facebook + Instagram (abonnés, portée, publications)",
     href: "https://business.facebook.com/latest/insights",
@@ -271,9 +281,11 @@ export default async function AdminPage({
 
         {rpc.error && (
           <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-            <strong>La table de statistiques n&apos;est pas encore installée.</strong>{" "}
-            Exécutez le fichier <code>supabase/analytics.sql</code> dans Supabase
-            (SQL Editor → New query → Run), puis rechargez cette page.
+            <strong>Les statistiques n&apos;ont pas pu être lues.</strong>{" "}
+            Deux causes possibles&nbsp;: le projet Supabase est en pause
+            (supabase.com → Resume project), ou la table n&apos;est pas
+            installée (exécutez <code>supabase/analytics.sql</code> dans le SQL
+            Editor). Détail&nbsp;: <em>{rpc.error.message}</em>
           </div>
         )}
 
@@ -484,11 +496,12 @@ export default async function AdminPage({
 
         {/* ── Réseaux sociaux ───────────────────────────────── */}
         <section className="border-or/20 mt-6 mb-10 rounded-2xl border bg-white p-5 sm:p-6">
-          <h2 className="font-display text-noir text-lg font-extrabold">Réseaux sociaux</h2>
+          <h2 className="font-display text-noir text-lg font-extrabold">Accès rapides</h2>
           <p className="text-gris mt-1 text-sm">
-            Les statistiques des réseaux se consultent sur leurs tableaux de bord
-            natifs (accès direct ci-dessous). Pour tout voir au même endroit,
-            connectez vos comptes sur Metricool (gratuit).
+            Paiements, base de données et statistiques des réseaux sociaux se
+            consultent sur leurs tableaux de bord natifs. Pour les réseaux,
+            connectez vos comptes sur Metricool (gratuit) et voyez tout au même
+            endroit.
           </p>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {RESEAUX.map((r) => (

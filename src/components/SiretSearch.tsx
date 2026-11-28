@@ -59,7 +59,7 @@ export function SiretSearch({ onSelect }: { onSelect: (e: Result) => void }) {
         <Search size={17} className="text-gris absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           className={FIELD}
-          placeholder="Rechercher : nom de la société ou SIRET…"
+          placeholder="Nom de la société ou SIRET"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onFocus={() => results.length && setOpen(true)}

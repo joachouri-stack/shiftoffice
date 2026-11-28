@@ -5,7 +5,8 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Download, Loader2 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmailCopy } from "@/components/documents/EmailCopy";
-import { EntrepriseStep, SalarieStep, Row, ProgressBar, RequisHint, FIELD } from "@/components/flow/Steps";
+import { EntrepriseStep, SalarieStep, Row, ProgressBar, RequisHint, FIELD, MentionCgv } from "@/components/flow/Steps";
+import { savePending } from "@/lib/local/pending";
 import { localStore, type LocalEntreprise, type LocalSalarie } from "@/lib/local/store";
 import { savePdf } from "@/lib/local/pdfs";
 import { useDraft, useDraftCtx } from "@/lib/local/draft";
@@ -139,7 +140,7 @@ export default function AvenantFlow() {
     if (typeModif === "Augmentation de salaire") {
       const ns = n(nouveauSalaire);
       if (ns > 0 && ns < SMIC_MENSUEL)
-        out.push({ level: "error", msg: `Le nouveau salaire (${eur(ns)}) est inférieur au SMIC 2026 (${eur(SMIC_MENSUEL)}). Cela peut être illégal.` });
+        out.push({ level: "error", msg: `Le nouveau salaire (${eur(ns)}) est inférieur au SMIC en vigueur (${eur(SMIC_MENSUEL)}). Cela peut être illégal.` });
       if (ns > 0 && n(ancienSalaire) > 0 && ns < n(ancienSalaire))
         out.push({ level: "warn", msg: `Réduction de salaire détectée : une baisse de rémunération nécessite l'accord écrit du salarié. L'avenant doit être signé par les deux parties.` });
     }
@@ -213,6 +214,7 @@ export default function AvenantFlow() {
     if (busy) return;
     setBusy(true);
     setErr("");
+    let versStripe = false;
     const donnees = {
       entrepriseNom: ent?.nom ?? "",
       entrepriseAdresse: adresseComplete(ent?.adresse, ent?.codePostal, ent?.ville),
@@ -242,11 +244,12 @@ export default function AvenantFlow() {
       const co = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "avenant-contrat", slug: "avenant-contrat" }),
+        body: JSON.stringify({ type: "avenant-contrat", slug: "avenant-contrat", s: new URLSearchParams(window.location.search).get("s") ?? undefined }),
       });
       const cod = (await co.json().catch(() => ({}))) as { url?: string; paymentDisabled?: boolean; error?: string };
       if (cod?.url) {
-        sessionStorage.setItem("shiftoffice:pending:avenant-contrat", JSON.stringify({ type: "avenant-contrat", donnees, filename, docMeta }));
+        savePending("avenant-contrat", { type: "avenant-contrat", donnees, filename, docMeta, ctx: new URLSearchParams(window.location.search).get("s") ?? "" });
+        versStripe = true;
         window.location.assign(cod.url);
         return;
       }
@@ -281,7 +284,8 @@ export default function AvenantFlow() {
     } catch {
       setErr("La génération a échoué. Réessayez.");
     } finally {
-      setBusy(false);
+      // Pendant la redirection vers Stripe, le bouton reste désactivé.
+      if (!versStripe) setBusy(false);
     }
   }
 
@@ -449,6 +453,7 @@ export default function AvenantFlow() {
                   {busy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                   Générer l'avenant — {prixDoc("avenant-contrat")}&nbsp;€
                 </button>
+                <MentionCgv />
               </div>
             )
           )}

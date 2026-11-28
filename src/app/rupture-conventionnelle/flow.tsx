@@ -5,7 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Download, Loader2, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmailCopy } from "@/components/documents/EmailCopy";
-import { EntrepriseStep, SalarieStep, Row, ProgressBar, RequisHint, FIELD } from "@/components/flow/Steps";
+import { EntrepriseStep, SalarieStep, Row, ProgressBar, RequisHint, FIELD, MentionCgv } from "@/components/flow/Steps";
+import { savePending } from "@/lib/local/pending";
 import { localStore, type LocalEntreprise, type LocalSalarie } from "@/lib/local/store";
 import { savePdf } from "@/lib/local/pdfs";
 import { useDraft, useDraftCtx } from "@/lib/local/draft";
@@ -119,6 +120,7 @@ export default function RuptureConventionnelleFlow() {
     if (busy) return;
     setBusy(true);
     setErr("");
+    let versStripe = false;
     const donnees = {
       entrepriseNom: ent?.nom ?? "",
       entrepriseAdresse: adresseComplete(ent?.adresse, ent?.codePostal, ent?.ville),
@@ -150,14 +152,12 @@ export default function RuptureConventionnelleFlow() {
       const co = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "rupture-conventionnelle", slug: "rupture-conventionnelle" }),
+        body: JSON.stringify({ type: "rupture-conventionnelle", slug: "rupture-conventionnelle", s: new URLSearchParams(window.location.search).get("s") ?? undefined }),
       });
       const cod = (await co.json().catch(() => ({}))) as { url?: string; paymentDisabled?: boolean; error?: string };
       if (cod?.url) {
-        sessionStorage.setItem(
-          "shiftoffice:pending:rupture-conventionnelle",
-          JSON.stringify({ type: "rupture-conventionnelle", donnees, filename, docMeta })
-        );
+        savePending("rupture-conventionnelle", { type: "rupture-conventionnelle", donnees, filename, docMeta, ctx: new URLSearchParams(window.location.search).get("s") ?? "" });
+        versStripe = true;
         window.location.assign(cod.url);
         return;
       }
@@ -188,7 +188,8 @@ export default function RuptureConventionnelleFlow() {
     } catch {
       setErr("La génération a échoué. Réessayez.");
     } finally {
-      setBusy(false);
+      // Pendant la redirection vers Stripe, le bouton reste désactivé.
+      if (!versStripe) setBusy(false);
     }
   }
 
@@ -293,6 +294,7 @@ export default function RuptureConventionnelleFlow() {
                   {busy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                   Générer la convention de rupture — {prixDoc("rupture-conventionnelle")}&nbsp;€
                 </button>
+                <MentionCgv />
               </div>
             )
           )}

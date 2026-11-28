@@ -5,7 +5,8 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Download, Loader2, Plus, Trash2 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EmailCopy } from "@/components/documents/EmailCopy";
-import { EntrepriseStep, Row, ProgressBar, RequisHint, FIELD } from "@/components/flow/Steps";
+import { EntrepriseStep, Row, ProgressBar, RequisHint, FIELD, MentionCgv } from "@/components/flow/Steps";
+import { savePending } from "@/lib/local/pending";
 import { localStore, type LocalEntreprise } from "@/lib/local/store";
 import { savePdf } from "@/lib/local/pdfs";
 import { useDraft } from "@/lib/local/draft";
@@ -146,6 +147,7 @@ export default function BailCommercialFlow() {
     if (busy || dureeIllegale) return;
     setBusy(true);
     setErr("");
+    let versStripe = false;
     const donnees = {
       typeBail,
       bailleurNom: ent?.nom ?? "",
@@ -185,14 +187,12 @@ export default function BailCommercialFlow() {
       const co = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "bail-commercial", slug: "bail-commercial" }),
+        body: JSON.stringify({ type: "bail-commercial", slug: "bail-commercial", s: new URLSearchParams(window.location.search).get("s") ?? undefined }),
       });
       const cod = (await co.json().catch(() => ({}))) as { url?: string; paymentDisabled?: boolean; error?: string };
       if (cod?.url) {
-        sessionStorage.setItem(
-          "shiftoffice:pending:bail-commercial",
-          JSON.stringify({ type: "bail-commercial", donnees, filename, docMeta })
-        );
+        savePending("bail-commercial", { type: "bail-commercial", donnees, filename, docMeta, ctx: new URLSearchParams(window.location.search).get("s") ?? "" });
+        versStripe = true;
         window.location.assign(cod.url);
         return;
       }
@@ -223,7 +223,8 @@ export default function BailCommercialFlow() {
     } catch {
       setErr("La génération a échoué. Réessayez.");
     } finally {
-      setBusy(false);
+      // Pendant la redirection vers Stripe, le bouton reste désactivé.
+      if (!versStripe) setBusy(false);
     }
   }
 
@@ -433,6 +434,7 @@ export default function BailCommercialFlow() {
                   {busy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                   {dureeIllegale ? "Corrigez la durée pour générer" : `Générer le ${precaire ? "bail précaire" : "bail commercial"} — ${prixDoc("bail-commercial")} €`}
                 </button>
+                <MentionCgv />
               </div>
             )
           )}

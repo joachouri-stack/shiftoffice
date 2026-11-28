@@ -41,7 +41,7 @@ export default function MentionsLegalesPage() {
             (franchise en base de TVA)
           </li>
           <li>
-            E-mail : <strong>johaneshift@gmail.com</strong>
+            Email : <strong>johaneshift@gmail.com</strong>
           </li>
           <li>
             Téléphone : <strong>07 69 01 02 02</strong>

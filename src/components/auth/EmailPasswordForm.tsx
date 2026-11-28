@@ -70,6 +70,34 @@ export function EmailPasswordForm() {
     }
   }
 
+  async function motDePasseOublie() {
+    if (loading) return;
+    setError("");
+    setInfo("");
+    if (!email.trim()) {
+      setError("Saisissez d'abord votre email, puis recliquez sur « Mot de passe oublié ? ».");
+      return;
+    }
+    setLoading(true);
+    const supabase = createClient();
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/auth/callback?next=/connexion/nouveau-mot-de-passe`,
+      });
+      if (error) {
+        setError(messageFr(error.message));
+      } else {
+        setInfo(
+          "Email envoyé ! Cliquez sur le lien reçu pour choisir un nouveau mot de passe (pensez à vérifier vos spams)."
+        );
+      }
+    } catch {
+      setError("Une erreur réseau est survenue. Réessayez.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const FIELD =
     "border-or/30 bg-white text-noir placeholder:text-gris/50 focus:border-or focus:ring-or/25 h-11 w-full rounded-lg border px-3.5 text-sm outline-none transition-all focus:ring-4";
 
@@ -102,6 +130,17 @@ export function EmailPasswordForm() {
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
         />
       </label>
+      {mode === "login" && (
+        <div className="text-right">
+          <button
+            type="button"
+            onClick={motDePasseOublie}
+            className="text-gris hover:text-noir text-xs font-semibold underline"
+          >
+            Mot de passe oublié ?
+          </button>
+        </div>
+      )}
 
       {error && <p className="text-sm font-medium text-red-600">{error}</p>}
       {info && (

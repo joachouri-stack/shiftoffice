@@ -30,7 +30,7 @@ function originOf(req: Request): string {
 }
 
 export async function POST(req: Request) {
-  let body: { type?: string; slug?: string };
+  let body: { type?: string; slug?: string; s?: string };
   try {
     body = await req.json();
   } catch {
@@ -39,6 +39,10 @@ export async function POST(req: Request) {
 
   const slug = body.slug ?? body.type ?? "";
   const type = body.type ?? slug;
+  // Contexte salarié (?s=…) : conservé dans l'URL d'annulation pour que le
+  // retour depuis Stripe retrouve le bon brouillon.
+  const ctxS =
+    typeof body.s === "string" && /^[\w-]{1,64}$/.test(body.s) ? body.s : "";
 
   // Paiement inactif (Stripe absent ou mode « test gratuit » PAIEMENT_LIBRE) →
   // le client générera directement le document, sans passer par Stripe.
@@ -78,14 +82,22 @@ export async function POST(req: Request) {
             unit_amount: Math.round(price * 100),
             product_data: {
               name: `Shift Office — ${titleForSlug(slug)}`,
-              description: "Document généré au format PDF, conforme 2026.",
+              description: "Document généré au format PDF, conforme à la législation en vigueur.",
             },
           },
         },
       ],
       metadata: { type, slug },
+      // Consentement exprès à l'exécution immédiate : sans lui, le droit de
+      // rétractation de 14 jours s'appliquerait (art. L. 221-28 13°).
+      custom_text: {
+        submit: {
+          message:
+            "En payant, vous acceptez les CGV (shiftoffice.fr/cgv), demandez la génération immédiate du document et renoncez à votre droit de rétractation.",
+        },
+      },
       success_url: `${origin}/generer/${slug}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/generer/${slug}?paiement=annule`,
+      cancel_url: `${origin}/generer/${slug}?paiement=annule${ctxS ? `&s=${ctxS}` : ""}`,
     });
 
     // Statistiques : panier initié (l'écart avec les paiements confirmés

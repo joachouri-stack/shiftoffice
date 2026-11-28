@@ -32,7 +32,7 @@ export function CtaFinal() {
           </ScrollLink>
         </div>
         <p className="mt-5 text-sm text-white/30">
-          Paiement sécurisé Stripe · PDF conforme · Disponible 24h/24
+          Paiement sécurisé Stripe · PDF conforme · Disponible 24 h/24
         </p>
       </div>
     </section>

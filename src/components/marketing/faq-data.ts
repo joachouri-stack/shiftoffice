@@ -1,8 +1,8 @@
 /** Questions fréquentes de la landing — module pur (réutilisé pour le JSON-LD). */
 export const FAQ = [
   {
-    q: "Les documents sont-ils vraiment conformes à la législation 2026 ?",
-    a: "Oui. Tous nos documents sont mis à jour selon la législation française en vigueur. Les fiches de paie intègrent les taux URSSAF 2026, les contrats incluent toutes les clauses obligatoires, et les CERFA sont les versions officielles les plus récentes.",
+    q: "Les documents sont-ils vraiment conformes à la législation en vigueur ?",
+    a: "Oui. Tous nos documents sont mis à jour selon la législation française en vigueur. Les fiches de paie intègrent les taux URSSAF à jour et les contrats incluent toutes les clauses obligatoires.",
   },
   {
     q: "Comment récupérer mon document après paiement ?",
@@ -14,11 +14,11 @@ export const FAQ = [
   },
   {
     q: "Dois-je créer un compte pour générer un document ?",
-    a: "Non, aucun compte n'est requis — ni pour les documents gratuits, ni pour les payants. Le compte est optionnel : il sert à synchroniser vos entreprises, salariés et documents sur tous vos appareils.",
+    a: "Non, aucun compte n'est requis — ni pour les documents gratuits, ni pour les payants. Le compte est optionnel : il sert à synchroniser vos entreprises, salariés et l'historique de vos documents sur tous vos appareils (les PDF restent stockés sur chaque appareil).",
   },
   {
-    q: "Qu'est-ce que la continuité IA pour les fiches de paie ?",
-    a: "Si vous générez plusieurs fiches de paie pour le même employé, l'IA pré-remplit automatiquement la fiche suivante depuis la précédente. Salaire, cotisations, cumuls annuels — tout est repris et mis à jour. Vous n'avez qu'à vérifier.",
+    q: "Comment fonctionne la reprise automatique des fiches de paie ?",
+    a: "Si vous générez plusieurs fiches pour le même salarié, la suivante est pré-remplie depuis la précédente (salaire, heures, primes) et passe automatiquement au mois suivant. Vous n'avez qu'à vérifier et ajuster.",
   },
   {
     q: "Puis-je modifier le PDF après génération ?",
@@ -26,10 +26,10 @@ export const FAQ = [
   },
   {
     q: "Quels moyens de paiement sont acceptés ?",
-    a: "Carte bancaire (Visa, Mastercard, American Express) via Stripe. Paiement 100% sécurisé.",
+    a: "Carte bancaire (Visa, Mastercard, American Express) via Stripe. Paiement 100 % sécurisé.",
   },
   {
     q: "Puis-je obtenir un remboursement ?",
-    a: "Si votre PDF est défaillant ou illisible, nous le remboursons intégralement sur simple demande à johaneshift@gmail.com, sous 14 jours.",
+    a: "En cas de problème technique (PDF non généré, impossible à télécharger ou illisible), écrivez-nous à johaneshift@gmail.com dans les 14 jours suivant l'achat : nous vous remboursons intégralement.",
   },
 ];
